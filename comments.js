@@ -81,10 +81,11 @@ export function appendDemoComments(container, template, effects) {
       badge.type = 'button';
       badge.hidden = true;
       badge.setAttribute('aria-label', 'Повторить эффект по эмодзи');
-      const icon = document.createElement('span');
-      icon.className = 'reaction-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = effect.icon;
+      const icon = document.createElement('img');
+      icon.width = 44;
+      icon.height = 44;
+      icon.alt = '';
+      icon.src = effect.icon;
       badge.append(icon);
       bubble.prepend(tint, animation, badge);
       bubble.querySelector('.reaction-replay').hidden = false;

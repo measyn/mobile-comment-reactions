@@ -14,7 +14,7 @@ const desktopLayout = matchMedia('(min-width: 800px)');
 const dataCache = new Map();
 const effects = choices.map(button => ({
   id: button.dataset.reaction,
-  icon: button.querySelector('span').textContent,
+  icon: button.querySelector('img').getAttribute('src'),
   label: button.getAttribute('aria-label') ?? button.querySelector('b').textContent,
 }));
 const effectsById = new Map(effects.map(effect => [effect.id, effect]));
@@ -294,21 +294,8 @@ function nearestCard() {
 }
 
 function setEffect(state, id) {
-  const effect = effectsById.get(id);
   state.card.dataset.effect = id;
-  if (id === 'happiness') {
-    const sticker = document.createElement('img');
-    sticker.src = './assets/figma/happiness.png';
-    sticker.alt = '';
-    sticker.width = 44;
-    sticker.height = 44;
-    state.badge.replaceChildren(sticker);
-  } else {
-    const icon = document.createElement('span');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = effect.icon;
-    state.badge.replaceChildren(icon);
-  }
+  state.badge.querySelector('img').src = effectsById.get(id).icon;
   panelTarget = state;
   syncChoices();
 }

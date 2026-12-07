@@ -274,8 +274,6 @@ time { color: var(--muted); font-size: 13px; white-space: nowrap; letter-spacing
   border: 0;
   border-radius: 50%;
   background: transparent;
-  font-size: 32px;
-  line-height: 1;
   z-index: 2;
   opacity: 0;
 }
@@ -375,7 +373,7 @@ time { color: var(--muted); font-size: 13px; white-space: nowrap; letter-spacing
   background: #faf8fd;
   font-size: 13px;
 }
-.effect-grid button span { font-size: 18px; }
+.effect-grid img { flex: 0 0 auto; object-fit: contain; }
 .effect-grid button b { font-weight: inherit; }
 .effect-grid button:hover { border-color: #b7a1db; }
 .effect-grid button[aria-pressed="true"] { border-color: #9876d7; background: #efe5ff; color: #46258d; font-weight: 700; }
