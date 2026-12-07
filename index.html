@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fff">
+  <title>Анимации в комментариях</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./assets/vendor/lottie.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.2 6.5M4 11V5m0 6h6"/></symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24"><path d="M12 2.5c.8 5.9 3.6 8.7 9.5 9.5-5.9.8-8.7 3.6-9.5 9.5-.8-5.9-3.6-8.7-9.5-9.5 5.9-.8 8.7-3.6 9.5-9.5Z"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <main class="prototype">
+    <section class="phone" aria-label="Мобильные комментарии">
+      <header class="status-bar">
+        <span>9:41</span>
+        <button class="open-effects" id="open-effects" type="button" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg> Эффекты
+        </button>
+        <span class="status-icons" aria-hidden="true"><i class="wifi"></i><i class="signal"></i><i class="battery"></i></span>
+      </header>
+      <section id="comments-scroll" class="comments-scroll" aria-label="Лента комментариев" tabindex="0">
+        <article class="post">
+          <div class="post-picture"><img src="./assets/figma/post.png" alt="Запечённая курица с яблоками" width="284" height="128"></div>
+          <div class="actions">
+            <button type="button" data-reply="Автор"><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
+            <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+          </div>
+        </article>
+        <article class="comment thread">
+          <img class="avatar" src="./assets/figma/raisa.png" width="36" height="36" alt="">
+          <div class="comment-content">
+            <header class="byline"><strong>Раиса Молочкова (Ходунова)</strong> <time datetime="12:48">12:48</time></header>
+            <p>Настоящие драники это тертый картофель и соль. А то что вы туда добавляете всего это оладьи картофельные .спросите у настоящего белоруса</p>
+            <div class="actions">
+              <button type="button" data-reply="Раиса"><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
+              <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+            </div>
+          </div>
+          <div class="replies">
+            <article class="comment reply">
+              <img class="avatar" src="./assets/figma/svetlana.png" width="24" height="24" alt="">
+              <div class="comment-content">
+                <header class="byline"><strong>Светлана Михайлова</strong> <time datetime="12:48">12:48</time></header>
+                <p><span class="mention">Раиса Молочкова</span> Точно!!!</p>
+                <div class="actions">
+                  <button type="button" data-reply="Светлана"><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
+                  <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+                </div>
+              </div>
+            </article>
+            <p class="extra-reply" id="extra-replies" hidden><strong>Раиса Молочкова</strong><br>Да, у нас дома всегда так готовили.</p>
+            <button class="mention all-replies" id="show-replies" type="button" aria-controls="extra-replies" aria-expanded="false">Посмотреть ответы</button>
+          </div>
+        </article>
+        <article class="comment featured" id="animated-comment" data-playback="idle" data-effect="happiness">
+          <img class="avatar" src="./assets/figma/lyubov.png" width="36" height="36" alt="">
+          <div class="featured-bubble">
+            <div class="animation" id="animation" aria-hidden="true"></div>
+            <button class="reaction-badge" id="replay" type="button" aria-label="Повторить эффект">
+              <img id="happy-badge" width="44" height="44" src="./assets/figma/happiness.png" alt="">
+              <span id="reaction-badge" aria-hidden="true" hidden></span>
+            </button>
+            <header class="byline"><strong>Любовь Петрова</strong> <time datetime="12:48">12:48</time></header>
+            <p>Добавьте протеина вместо муки, так белка больше, проверено!!!</p>
+            <div class="actions">
+              <button type="button" data-reply="Любовь"><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
+              <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+            </div>
+          </div>
+        </article>
+        <div id="own-comments" aria-live="polite"></div>
+        <section class="demo-comments" id="demo-comments" aria-label="Другие комментарии"></section>
+      </section>
+      <footer class="phone-footer">
+        <form class="composer" id="composer">
+          <img class="avatar" src="./assets/figma/composer.png" width="44" height="44" alt="">
+          <div class="composer-field">
+            <input id="comment-input" type="text" autocomplete="off" maxlength="500" aria-label="Написать комментарий" placeholder="Написать комментарий...">
+            <label class="attachment" aria-label="Прикрепить файл">
+              <input id="attachment" type="file" aria-label="Прикрепить файл">
+              <span class="design-icon design-icon-attach" aria-hidden="true"></span>
+            </label>
+            <button id="send" type="submit" hidden>Отпр.</button>
+          </div>
+        </form>
+        <span class="home-indicator" aria-hidden="true"></span>
+      </footer>
+      <span class="sr-only" id="playback-status" role="status"></span>
+    </section>
+    <dialog class="effect-panel" id="effects" aria-labelledby="effects-title">
+      <div class="effect-panel-body">
+        <header class="effect-header">
+          <h1 id="effects-title">Анимации<br class="desktop-break"> в комментариях</h1>
+          <button class="close-effects" id="close-effects" type="button" aria-label="Закрыть эффекты"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+        </header>
+        <p class="effect-help">Прокрутите ленту, чтобы увидеть анимации. Нажмите на эмодзи над комментарием, чтобы повторить.</p>
+        <div class="effect-grid" role="group" aria-label="Выбор эффекта">
+          <button type="button" data-reaction="happiness" aria-pressed="true"><span aria-hidden="true">🥹</span><b>Счастье</b></button>
+          <button type="button" data-reaction="like" aria-pressed="false"><span aria-hidden="true">👍</span><b>Классы</b></button>
+          <button type="button" data-reaction="hearts" aria-pressed="false"><span aria-hidden="true">❤️</span><b>Сердечки</b></button>
+          <button type="button" data-reaction="confetti" aria-pressed="false"><span aria-hidden="true">🎉</span><b>Конфетти</b></button>
+          <button type="button" data-reaction="confetti-gloss" aria-pressed="false" aria-label="Конфетти с глянцем"><span aria-hidden="true">🎊</span><b>Глянец</b></button>
+          <button type="button" data-reaction="drops" aria-pressed="false"><span aria-hidden="true">💧</span><b>Слёзки</b></button>
+          <button type="button" data-reaction="fire" aria-pressed="false"><span aria-hidden="true">🔥</span><b>Огонь</b></button>
+          <button type="button" data-reaction="laugh" aria-pressed="false"><span aria-hidden="true">😂</span><b>Смех</b></button>
+        </div>
+        <button class="play-button" id="replay-panel" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg>Повторить эффект</button>
+      </div>
+    </dialog>
+  </main>
+  <template id="demo-comment-template">
+    <article class="comment demo-comment">
+      <span class="avatar demo-avatar" aria-hidden="true"></span>
+      <div class="comment-content">
+        <header class="byline"><strong></strong> <time></time></header>
+        <p></p>
+        <div class="actions">
+          <button type="button" data-reply><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
+          <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
