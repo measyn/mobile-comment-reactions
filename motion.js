@@ -47,7 +47,7 @@ export function emojiAt(settings, elapsed) {
   const returnDuration = fadeOut || loop ? exit : 0;
   const duration = Math.max(1, enter + hold + returnDuration);
   const done = !loop && elapsed >= duration;
-  if (done) return { opacity: fadeOut ? 0 : 1, scale: (fadeOut ? end : peak) / 100, done };
+  if (done) return { opacity: fadeOut ? 0 : 1, scale: (fadeOut ? end : peak) / 100, gestureTime: duration, done };
 
   const progress = elapsed % duration;
   const growth = ease(progress, enter);
@@ -55,5 +55,16 @@ export function emojiAt(settings, elapsed) {
   const shrink = isHolding ? 0 : ease(progress - enter - hold, returnDuration);
   const scale = start + (peak - start) * growth + ((fadeOut ? end : start) - peak) * shrink;
   const opacity = fadeOut ? growth * (1 - shrink) : ease(elapsed, enter);
-  return { opacity, scale: scale / 100, done };
+  return { opacity, scale: scale / 100, gestureTime: progress, done };
+}
+
+export function emojiClip(source) {
+  // Render only the visible segment. The badge timeline owns the entrance and exit.
+  const opacity = source.layers[0].ks.o.k;
+  const keys = Array.isArray(opacity) ? opacity.filter(key => key.s?.[0] === 100) : [];
+  return {
+    first: (keys[0]?.t ?? source.ip) - source.ip,
+    last: (keys.at(-1)?.t ?? source.op - 1) - source.ip,
+    framesPerMs: source.fr / 1000,
+  };
 }

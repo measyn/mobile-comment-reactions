@@ -83,7 +83,10 @@ export function appendDemoComments(container, template, effects) {
       icon.height = 44;
       icon.alt = '';
       icon.src = effect.icon;
-      badge.append(icon);
+      const emojiAnimation = document.createElement('span');
+      emojiAnimation.className = 'emoji-animation';
+      emojiAnimation.setAttribute('aria-hidden', 'true');
+      badge.append(icon, emojiAnimation);
       bubble.prepend(animation, badge);
       bubble.querySelector('.reaction-replay').hidden = false;
     }

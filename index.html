@@ -70,7 +70,8 @@
           <div class="featured-bubble">
             <div class="animation" id="animation" aria-hidden="true"></div>
             <button class="reaction-badge" type="button" aria-label="Повторить эффект по эмодзи" hidden>
-              <img width="44" height="44" src="./assets/smile/smile3.png" alt="">
+              <img width="44" height="44" src="./assets/emoji/joy.png" alt="">
+              <span class="emoji-animation" aria-hidden="true"></span>
             </button>
             <header class="byline"><strong>Любовь Петрова</strong> <time datetime="12:48">12:48</time></header>
             <p>Добавьте протеина вместо муки, так белка больше, проверено!!!</p>
@@ -108,14 +109,12 @@
         </header>
         <p class="effect-help">Прокрутите ленту, чтобы увидеть анимации. Кнопка повтора воспроизведёт эффект ещё раз.</p>
         <div class="effect-grid" role="group" aria-label="Выбор эффекта">
-          <button type="button" data-reaction="happiness" aria-pressed="true"><img width="22" height="22" src="./assets/smile/smile3.png" alt=""><b>Счастье</b></button>
-          <button type="button" data-reaction="like" aria-pressed="false"><img width="22" height="22" src="./assets/smile/smile1.png" alt=""><b>Классы</b></button>
-          <button type="button" data-reaction="hearts" aria-pressed="false"><img width="22" height="22" src="./assets/smile/smile2.png" alt=""><b>Сердечки</b></button>
-          <button type="button" data-reaction="confetti" aria-pressed="false"><img width="22" height="22" src="./assets/smile/smile3.png" alt=""><b>Конфетти</b></button>
-          <button type="button" data-reaction="confetti-gloss" aria-pressed="false" aria-label="Конфетти с глянцем"><img width="22" height="22" src="./assets/smile/smile3.png" alt=""><b>Глянец</b></button>
-          <button type="button" data-reaction="drops" aria-pressed="false"><img width="22" height="22" src="./assets/smile/smile-05.png" alt=""><b>Слёзки</b></button>
-          <button type="button" data-reaction="fire" aria-pressed="false"><img width="22" height="22" src="./assets/smile/smile6.png" alt=""><b>Огонь</b></button>
-          <button type="button" data-reaction="laugh" aria-pressed="false"><img width="22" height="22" src="./assets/smile/smile4.png" alt=""><b>Смех</b></button>
+          <button type="button" data-reaction="happiness" data-emoji="joy" aria-pressed="true"><img width="22" height="22" src="./assets/emoji/joy.png" alt=""><b>Счастье</b></button>
+          <button type="button" data-reaction="like" data-emoji="like" aria-pressed="false"><img width="22" height="22" src="./assets/emoji/like.png" alt=""><b>Классы</b></button>
+          <button type="button" data-reaction="hearts" data-emoji="love" aria-pressed="false"><img width="22" height="22" src="./assets/emoji/love.png" alt=""><b>Сердечки</b></button>
+          <button type="button" data-reaction="drops" data-emoji="sad" aria-pressed="false"><img width="22" height="22" src="./assets/emoji/sad.png" alt=""><b>Слёзки</b></button>
+          <button type="button" data-reaction="fire" data-emoji="anger" aria-pressed="false"><img width="22" height="22" src="./assets/emoji/anger.png" alt=""><b>Огонь</b></button>
+          <button type="button" data-reaction="laugh" data-emoji="laugh" aria-pressed="false"><img width="22" height="22" src="./assets/emoji/laugh.png" alt=""><b>Смех</b></button>
         </div>
         <button class="play-button" id="replay-panel" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg>Повторить эффект</button>
       </div>

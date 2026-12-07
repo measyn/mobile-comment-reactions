@@ -240,7 +240,6 @@ time { color: var(--muted); font-size: 13px; white-space: nowrap; letter-spacing
 .featured-bubble .byline, .featured-bubble p, .featured-bubble .actions { position: relative; }
 .featured[data-effect="like"] .featured-bubble { --bubble-highlight: #ffe6ca; --bubble-base: #fff6eb; }
 .featured[data-effect="hearts"] .featured-bubble { --bubble-highlight: #ffdce9; --bubble-base: #fff2f7; }
-.featured[data-effect="confetti"] .featured-bubble, .featured[data-effect="confetti-gloss"] .featured-bubble { --bubble-highlight: #eee0ff; --bubble-base: #f9f2ff; }
 .featured[data-effect="drops"] .featured-bubble { --bubble-highlight: #dcefff; --bubble-base: #edf7ff; }
 .featured[data-effect="fire"] .featured-bubble { --bubble-highlight: #ffded4; --bubble-base: #fff3ed; }
 .featured[data-effect="laugh"] .featured-bubble { --bubble-highlight: #ffe9c6; --bubble-base: #fff7e8; }
@@ -272,6 +271,16 @@ time { color: var(--muted); font-size: 13px; white-space: nowrap; letter-spacing
 }
 .reaction-badge:hover { background: #ffffff85; }
 .reaction-badge img { display: block; object-fit: contain; }
+.emoji-animation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72px;
+  height: 72px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.emoji-animation canvas { display: block; }
 .actions .reaction-replay {
   width: 30px;
   justify-content: center;

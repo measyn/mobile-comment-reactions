@@ -1,5 +1,5 @@
 import { appendDemoComments } from './comments.js';
-import { backgroundAt, defaults, emojiAt } from './motion.js';
+import { backgroundAt, defaults, emojiAt, emojiClip } from './motion.js';
 
 const viewport = document.querySelector('#comments-scroll');
 const panel = document.querySelector('#effects');
@@ -14,6 +14,8 @@ const desktopLayout = matchMedia('(min-width: 800px)');
 const dataCache = new Map();
 const effects = choices.map(button => ({
   id: button.dataset.reaction,
+  backgroundFile: `./assets/reactions/${button.dataset.reaction}.json`,
+  emojiFile: `./assets/emoji/${button.dataset.emoji}.json`,
   icon: button.querySelector('img').getAttribute('src'),
   label: button.getAttribute('aria-label') ?? button.querySelector('b').textContent,
 }));
@@ -24,11 +26,14 @@ const cards = new Map([...viewport.querySelectorAll('[data-effect]')].map(card =
   card,
   animation: card.querySelector('.animation'),
   badge: card.querySelector('.reaction-badge'),
+  emojiAnimation: card.querySelector('.emoji-animation'),
+  emojiImage: card.querySelector('.reaction-badge img'),
   replay: card.querySelector('.reaction-replay'),
   visible: false,
   timer: null,
   frame: null,
   player: null,
+  emojiPlayer: null,
   revision: 0,
 }]));
 const firstCard = cards.get(document.querySelector('#animated-comment'));
@@ -115,20 +120,20 @@ settingsForm.addEventListener('submit', event => {
   playEffect(target, true);
 });
 
-function getEffect(id) {
-  if (!dataCache.has(id)) {
-    const data = fetch(`./assets/reactions/${id}.json`)
+function getAnimation(file) {
+  if (!dataCache.has(file)) {
+    const data = fetch(file)
       .then(response => {
         if (!response.ok) throw new Error(`Lottie: ${response.status}`);
         return response.json();
       })
       .catch(error => {
-        dataCache.delete(id);
+        dataCache.delete(file);
         throw error;
       });
-    dataCache.set(id, data);
+    dataCache.set(file, data);
   }
-  return dataCache.get(id);
+  return dataCache.get(file);
 }
 
 function fitToComment(source) {
@@ -148,6 +153,28 @@ function releaseBackground(state) {
   state.animation.replaceChildren();
 }
 
+function releaseEmoji(state) {
+  state.emojiPlayer?.destroy();
+  state.emojiPlayer = null;
+  state.emojiAnimation.replaceChildren();
+  state.emojiImage.hidden = false;
+}
+
+function createPlayer(container, data, alignment, ready, fail) {
+  const player = window.lottie.loadAnimation({
+    container,
+    renderer: 'canvas',
+    loop: false,
+    autoplay: false,
+    animationData: data,
+    rendererSettings: { preserveAspectRatio: alignment, clearCanvas: true },
+  });
+  player.addEventListener('DOMLoaded', ready);
+  player.addEventListener('data_failed', fail);
+  player.addEventListener('error', fail);
+  return player;
+}
+
 function hideEmoji(state) {
   if (document.activeElement === state.badge) state.replay.focus({ preventScroll: true });
   state.badge.hidden = true;
@@ -160,6 +187,7 @@ function stopPlayback(state) {
   if (state.frame !== null) cancelAnimationFrame(state.frame);
   state.frame = null;
   releaseBackground(state);
+  releaseEmoji(state);
   state.animation.style.opacity = '';
   state.badge.style.opacity = '';
   state.badge.style.transform = '';
@@ -175,18 +203,21 @@ function showComment(card) {
   }
 }
 
-async function playEffect(state, announce = false) {
+function playEffect(state, announce = false) {
   stopPlayback(state);
   const current = state.revision;
   const effect = effectsById.get(state.card.dataset.effect);
   const options = settings;
-  const emojiStart = performance.now();
+  let emojiStart = null;
+  let clip;
+  let renderedEmojiFrame = -1;
+  let emojiFailed = false;
   let backgroundStart = null;
   let lastFrame = 0;
   let renderedFrame = -1;
   let backgroundDone = false;
   let emojiDone = false;
-  let failed = false;
+  let backgroundFailed = false;
   state.card.dataset.playback = 'playing';
   if (announce) {
     status.textContent = `Играет эффект «${effect.label}»`;
@@ -200,15 +231,27 @@ async function playEffect(state, announce = false) {
   function render(now) {
     state.frame = null;
     if (current !== state.revision) return;
-    if (failed && state.player) releaseBackground(state);
+    if (backgroundFailed && state.player) releaseBackground(state);
+    if (emojiFailed && state.emojiPlayer) releaseEmoji(state);
 
-    if (!emojiDone) {
+    if (!emojiDone && emojiStart !== null) {
       const emoji = emojiAt(options, Math.max(0, now - emojiStart));
+      if (state.emojiPlayer) {
+        const frame = Math.min(clip.last, clip.first + Math.floor(emoji.gestureTime * clip.framesPerMs));
+        if (frame !== renderedEmojiFrame) {
+          state.emojiPlayer.goToAndStop(frame, true);
+          renderedEmojiFrame = frame;
+        }
+      }
       state.badge.style.opacity = emoji.opacity;
       state.badge.style.transform = `scale(${emoji.scale})`;
-      if (emoji.done && emoji.opacity === 0) hideEmoji(state);
-      else state.badge.hidden = false;
       emojiDone = emoji.done;
+      if (emojiDone && emoji.opacity === 0) {
+        hideEmoji(state);
+        releaseEmoji(state);
+      } else {
+        state.badge.hidden = false;
+      }
     }
 
     if (backgroundStart !== null && !backgroundDone) {
@@ -217,57 +260,66 @@ async function playEffect(state, announce = false) {
         state.player.goToAndStop(background.frame, true);
         renderedFrame = background.frame;
       }
-      state.animation.style.opacity = failed ? 0 : background.particles;
-      backgroundDone = failed || background.done;
+      state.animation.style.opacity = backgroundFailed ? 0 : background.particles;
+      backgroundDone = backgroundFailed || background.done;
       if (backgroundDone && options.backgroundEnd !== 'freeze') releaseBackground(state);
     }
 
     if (backgroundDone && emojiDone) {
-      state.card.dataset.playback = failed ? 'error' : 'idle';
-      if (announce && !failed) status.textContent = `Эффект «${effect.label}» завершился`;
-    } else if (!emojiDone || backgroundStart !== null) {
+      state.card.dataset.playback = backgroundFailed || emojiFailed ? 'error' : 'idle';
+      if (announce && !backgroundFailed && !emojiFailed) status.textContent = `Эффект «${effect.label}» завершился`;
+    } else if ((!emojiDone && emojiStart !== null) || (!backgroundDone && backgroundStart !== null)) {
       requestTick();
     }
   }
 
-  function fail() {
-    if (current !== state.revision || failed) return;
-    failed = true;
+  function failBackground() {
+    if (current !== state.revision || backgroundFailed) return;
+    backgroundFailed = true;
     backgroundDone = true;
     state.animation.style.opacity = '0';
     requestTick();
     if (announce) status.textContent = 'Фон не загрузился. Попробуйте запустить ещё раз.';
   }
 
-  requestTick();
-  try {
-    const data = await getEffect(effect.id);
+  function failEmoji() {
+    if (current !== state.revision || emojiFailed) return;
+    emojiFailed = true;
+    emojiStart ??= performance.now();
+    requestTick();
+    if (announce) status.textContent = 'Анимация эмодзи не загрузилась. Показано изображение.';
+  }
+
+  getAnimation(effect.backgroundFile).then(data => {
     if (current !== state.revision) return;
-    state.player = window.lottie.loadAnimation({
-      container: state.animation,
-      renderer: 'canvas',
-      loop: false,
-      autoplay: false,
-      animationData: fitToComment(data),
-      rendererSettings: { preserveAspectRatio: 'xMidYMax meet', clearCanvas: true },
-    });
-    state.player.addEventListener('DOMLoaded', () => {
-      if (current !== state.revision || failed) return;
+    state.player = createPlayer(state.animation, fitToComment(data), 'xMidYMax meet', () => {
+      if (current !== state.revision || backgroundFailed) return;
       lastFrame = Math.max(0, Math.floor(state.player.getDuration(true)) - 1);
       backgroundStart = performance.now();
       requestTick();
-    });
-    state.player.addEventListener('data_failed', fail);
-    state.player.addEventListener('error', fail);
-  } catch {
-    fail();
-  }
+    }, failBackground);
+  }).catch(failBackground);
+
+  getAnimation(effect.emojiFile).then(data => {
+    if (current !== state.revision) return;
+    clip = emojiClip(data);
+    // The transparent badge needs layout before Lottie measures the canvas.
+    state.badge.hidden = false;
+    state.emojiPlayer = createPlayer(state.emojiAnimation, structuredClone(data), 'xMidYMid meet', () => {
+      if (current !== state.revision || emojiFailed) return;
+      state.emojiImage.hidden = true;
+      emojiStart = performance.now();
+      requestTick();
+    }, failEmoji);
+  }).catch(failEmoji);
 }
 
 function schedulePlayback(state) {
   if (motionPreference.matches || state.card.dataset.playback !== 'idle') return;
   state.card.dataset.playback = 'waiting';
-  getEffect(state.card.dataset.effect).catch(() => {});
+  const effect = effectsById.get(state.card.dataset.effect);
+  getAnimation(effect.backgroundFile).catch(() => {});
+  getAnimation(effect.emojiFile).catch(() => {});
   state.timer = setTimeout(() => {
     state.timer = null;
     if (state.visible && !motionPreference.matches) playEffect(state);
@@ -300,7 +352,7 @@ function nearestCard() {
 
 function setEffect(state, id) {
   state.card.dataset.effect = id;
-  state.badge.querySelector('img').src = effectsById.get(id).icon;
+  state.emojiImage.src = effectsById.get(id).icon;
   panelTarget = state;
   syncChoices();
 }
