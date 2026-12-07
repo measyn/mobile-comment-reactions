@@ -70,19 +70,24 @@ export function appendDemoComments(container, template, effects) {
       const bubble = comment.querySelector('.comment-content');
       bubble.classList.add('featured-bubble');
 
+      const tint = document.createElement('span');
+      tint.className = 'effect-tint';
+      tint.setAttribute('aria-hidden', 'true');
       const animation = document.createElement('div');
       animation.className = 'animation';
       animation.setAttribute('aria-hidden', 'true');
       const badge = document.createElement('button');
       badge.className = 'reaction-badge';
       badge.type = 'button';
-      badge.setAttribute('aria-label', 'Повторить эффект');
+      badge.hidden = true;
+      badge.setAttribute('aria-label', 'Повторить эффект по эмодзи');
       const icon = document.createElement('span');
       icon.className = 'reaction-icon';
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = effect.icon;
       badge.append(icon);
-      bubble.prepend(animation, badge);
+      bubble.prepend(tint, animation, badge);
+      bubble.querySelector('.reaction-replay').hidden = false;
     }
     fragment.append(comment);
   });

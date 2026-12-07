@@ -15,14 +15,20 @@
     <symbol id="icon-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.2 6.5M4 11V5m0 6h6"/></symbol>
     <symbol id="icon-sparkle" viewBox="0 0 24 24"><path d="M12 2.5c.8 5.9 3.6 8.7 9.5 9.5-5.9.8-8.7 3.6-9.5 9.5-.8-5.9-3.6-8.7-9.5-9.5 5.9-.8 8.7-3.6 9.5-9.5Z"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
   </svg>
   <main class="prototype">
     <section class="phone" aria-label="Мобильные комментарии">
       <header class="status-bar">
         <span>9:41</span>
-        <button class="open-effects" id="open-effects" type="button" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg> Эффекты
-        </button>
+        <div class="status-actions">
+          <button class="open-effects" id="open-effects" type="button" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg>Эффекты
+          </button>
+          <button class="open-settings" id="open-settings" type="button" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#icon-settings"/></svg>Настройки
+          </button>
+        </div>
         <span class="status-icons" aria-hidden="true"><i class="wifi"></i><i class="signal"></i><i class="battery"></i></span>
       </header>
       <section id="comments-scroll" class="comments-scroll" aria-label="Лента комментариев" tabindex="0">
@@ -62,16 +68,17 @@
         <article class="comment featured" id="animated-comment" data-playback="idle" data-effect="happiness">
           <img class="avatar" src="./assets/figma/lyubov.png" width="36" height="36" alt="">
           <div class="featured-bubble">
+            <span class="effect-tint" aria-hidden="true"></span>
             <div class="animation" id="animation" aria-hidden="true"></div>
-            <button class="reaction-badge" id="replay" type="button" aria-label="Повторить эффект">
-              <img id="happy-badge" width="44" height="44" src="./assets/figma/happiness.png" alt="">
-              <span id="reaction-badge" aria-hidden="true" hidden></span>
+            <button class="reaction-badge" type="button" aria-label="Повторить эффект по эмодзи" hidden>
+              <img width="44" height="44" src="./assets/figma/happiness.png" alt="">
             </button>
             <header class="byline"><strong>Любовь Петрова</strong> <time datetime="12:48">12:48</time></header>
             <p>Добавьте протеина вместо муки, так белка больше, проверено!!!</p>
             <div class="actions">
               <button type="button" data-reply="Любовь"><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
               <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+              <button class="reaction-replay" type="button" aria-label="Повторить эффект"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg></button>
             </div>
           </div>
         </article>
@@ -100,7 +107,7 @@
           <h1 id="effects-title">Анимации<br class="desktop-break"> в комментариях</h1>
           <button class="close-effects" id="close-effects" type="button" aria-label="Закрыть эффекты"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
         </header>
-        <p class="effect-help">Прокрутите ленту, чтобы увидеть анимации. Нажмите на эмодзи над комментарием, чтобы повторить.</p>
+        <p class="effect-help">Прокрутите ленту, чтобы увидеть анимации. Кнопка повтора воспроизведёт эффект ещё раз.</p>
         <div class="effect-grid" role="group" aria-label="Выбор эффекта">
           <button type="button" data-reaction="happiness" aria-pressed="true"><span aria-hidden="true">🥹</span><b>Счастье</b></button>
           <button type="button" data-reaction="like" aria-pressed="false"><span aria-hidden="true">👍</span><b>Классы</b></button>
@@ -114,6 +121,81 @@
         <button class="play-button" id="replay-panel" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg>Повторить эффект</button>
       </div>
     </dialog>
+    <dialog class="settings-panel" id="settings" aria-labelledby="settings-title">
+      <form id="motion-form">
+        <header class="settings-header">
+          <h2 id="settings-title">Настройки анимации</h2>
+          <button class="close-settings" id="close-settings" type="button" aria-label="Закрыть настройки"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+        </header>
+        <div class="settings-scroll">
+          <label class="setting-field">
+            <span>Задержка при появлении комментария</span>
+            <span class="setting-control"><input type="number" name="autoPlayDelay" min="0" max="5000" required><span aria-hidden="true">мс</span></span>
+          </label>
+          <fieldset>
+            <legend>Фон</legend>
+            <div class="settings-grid">
+              <label class="setting-field">
+                <span>Длительность</span>
+                <span class="setting-control"><input type="number" name="backgroundDuration" min="100" max="30000" required><span aria-hidden="true">мс</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Появление</span>
+                <span class="setting-control"><input type="number" name="backgroundFadeIn" min="0" max="10000" required><span aria-hidden="true">мс</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Затухание</span>
+                <span class="setting-control"><input type="number" name="backgroundFadeOut" min="0" max="10000" required><span aria-hidden="true">мс</span></span>
+              </label>
+              <label class="setting-check"><input type="checkbox" name="backgroundLoop">Повторять по кругу</label>
+              <label class="setting-field setting-wide">
+                <span>После проигрывания фона</span>
+                <select name="backgroundEnd">
+                  <option value="fade">Плавно исчезает</option>
+                  <option value="keep">Остаётся только подложка</option>
+                  <option value="freeze">Замирает на последнем кадре</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Эмодзи</legend>
+            <div class="settings-grid">
+              <label class="setting-field">
+                <span>Появление</span>
+                <span class="setting-control"><input type="number" name="emojiFadeIn" min="0" max="10000" required><span aria-hidden="true">мс</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Удержание</span>
+                <span class="setting-control"><input type="number" name="emojiHold" min="0" max="20000" required><span aria-hidden="true">мс</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Уменьшение и затухание</span>
+                <span class="setting-control"><input type="number" name="emojiFadeOut" min="0" max="10000" required><span aria-hidden="true">мс</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Начальный размер</span>
+                <span class="setting-control"><input type="number" name="emojiStartScale" min="10" max="200" required><span aria-hidden="true">%</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Размер удержания</span>
+                <span class="setting-control"><input type="number" name="emojiPeakScale" min="10" max="200" required><span aria-hidden="true">%</span></span>
+              </label>
+              <label class="setting-field">
+                <span>Размер при исчезновении</span>
+                <span class="setting-control"><input type="number" name="emojiEndScale" min="10" max="200" required><span aria-hidden="true">%</span></span>
+              </label>
+              <label class="setting-check"><input type="checkbox" name="emojiLoop">Повторять по кругу</label>
+              <label class="setting-check"><input type="checkbox" name="emojiHide">Исчезает в конце</label>
+            </div>
+          </fieldset>
+        </div>
+        <footer class="settings-footer">
+          <button id="reset-settings" type="button">Сбросить</button>
+          <button class="play-button" type="submit">Применить и проиграть</button>
+        </footer>
+      </form>
+    </dialog>
   </main>
   <template id="demo-comment-template">
     <article class="comment demo-comment">
@@ -124,6 +206,7 @@
         <div class="actions">
           <button type="button" data-reply><span class="design-icon design-icon-reply" aria-hidden="true"></span>Ответить</button>
           <button type="button" data-like aria-pressed="false"><span class="design-icon design-icon-like" aria-hidden="true"></span>Класс</button>
+          <button class="reaction-replay" type="button" aria-label="Повторить эффект" hidden><svg class="icon" aria-hidden="true"><use href="#icon-replay"/></svg></button>
         </div>
       </div>
     </article>
