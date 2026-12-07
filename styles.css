@@ -235,13 +235,6 @@ time { color: var(--muted); font-size: 13px; white-space: nowrap; letter-spacing
   position: relative;
   border-radius: 17px;
   padding: 12px;
-}
-.effect-tint {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
   background: radial-gradient(ellipse at 49% 65%, #fff7ff 19%, transparent 77%), linear-gradient(165deg, var(--bubble-highlight), var(--bubble-base));
 }
 .featured-bubble .byline, .featured-bubble p, .featured-bubble .actions { position: relative; }

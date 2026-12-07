@@ -68,7 +68,6 @@
         <article class="comment featured" id="animated-comment" data-playback="idle" data-effect="happiness">
           <img class="avatar" src="./assets/figma/lyubov.png" width="36" height="36" alt="">
           <div class="featured-bubble">
-            <span class="effect-tint" aria-hidden="true"></span>
             <div class="animation" id="animation" aria-hidden="true"></div>
             <button class="reaction-badge" type="button" aria-label="Повторить эффект по эмодзи" hidden>
               <img width="44" height="44" src="./assets/smile/smile3.png" alt="">
@@ -133,7 +132,7 @@
             <span class="setting-control"><input type="number" name="autoPlayDelay" min="0" max="5000" required><span aria-hidden="true">мс</span></span>
           </label>
           <fieldset>
-            <legend>Фон</legend>
+            <legend>Частицы на фоне</legend>
             <div class="settings-grid">
               <label class="setting-field">
                 <span>Длительность</span>
@@ -149,11 +148,11 @@
               </label>
               <label class="setting-check"><input type="checkbox" name="backgroundLoop">Повторять по кругу</label>
               <label class="setting-field setting-wide">
-                <span>После проигрывания фона</span>
+                <span>После проигрывания частиц</span>
                 <select name="backgroundEnd">
-                  <option value="fade">Плавно исчезает</option>
-                  <option value="keep">Остаётся только подложка</option>
-                  <option value="freeze">Замирает на последнем кадре</option>
+                  <option value="fade">Плавно исчезают</option>
+                  <option value="keep">Исчезают сразу</option>
+                  <option value="freeze">Замирают на последнем кадре</option>
                 </select>
               </label>
             </div>

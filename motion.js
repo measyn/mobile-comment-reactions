@@ -28,7 +28,6 @@ export function backgroundAt(settings, elapsed, lastFrame) {
   if (done) {
     return {
       frame: lastFrame,
-      tint: end === 'fade' ? 0 : 1,
       particles: end === 'freeze' ? 1 : 0,
       done,
     };
@@ -39,7 +38,7 @@ export function backgroundAt(settings, elapsed, lastFrame) {
   const fade = end === 'fade';
   const opacity = ease(fade ? progress : elapsed, enter) *
     (fade ? ease(duration - progress, exit) : 1);
-  return { frame, tint: opacity, particles: opacity, done };
+  return { frame, particles: opacity, done };
 }
 
 export function emojiAt(settings, elapsed) {

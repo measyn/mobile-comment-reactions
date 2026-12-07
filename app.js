@@ -23,7 +23,6 @@ appendDemoComments(document.querySelector('#demo-comments'), document.querySelec
 const cards = new Map([...viewport.querySelectorAll('[data-effect]')].map(card => [card, {
   card,
   animation: card.querySelector('.animation'),
-  tint: card.querySelector('.effect-tint'),
   badge: card.querySelector('.reaction-badge'),
   replay: card.querySelector('.reaction-replay'),
   visible: false,
@@ -62,7 +61,7 @@ function validateBackgroundFades() {
   const options = readSettings();
   const exit = options.backgroundEnd === 'fade' ? options.backgroundFadeOut : 0;
   const message = options.backgroundFadeIn + exit > options.backgroundDuration
-    ? 'Длительность появления и затухания должна помещаться в длительность фона.'
+    ? 'Длительность появления и затухания должна помещаться в длительность анимации частиц.'
     : '';
   settingsForm.elements.backgroundFadeIn.setCustomValidity(message);
 }
@@ -153,7 +152,6 @@ function stopPlayback(state) {
   state.frame = null;
   releaseBackground(state);
   state.animation.style.opacity = '';
-  state.tint.style.opacity = '';
   state.badge.style.opacity = '';
   state.badge.style.transform = '';
   hideEmoji(state);
@@ -211,7 +209,6 @@ async function playEffect(state, announce = false) {
         renderedFrame = background.frame;
       }
       state.animation.style.opacity = failed ? 0 : background.particles;
-      state.tint.style.opacity = failed ? 0 : background.tint;
       backgroundDone = failed || background.done;
       if (backgroundDone && options.backgroundEnd !== 'freeze') releaseBackground(state);
     }
@@ -229,7 +226,6 @@ async function playEffect(state, announce = false) {
     failed = true;
     backgroundDone = true;
     state.animation.style.opacity = '0';
-    state.tint.style.opacity = '0';
     requestTick();
     if (announce) status.textContent = 'Фон не загрузился. Попробуйте запустить ещё раз.';
   }
