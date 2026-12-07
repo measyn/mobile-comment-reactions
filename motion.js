@@ -35,25 +35,25 @@ export function backgroundAt(settings, elapsed, lastFrame) {
 
   const progress = elapsed % duration;
   const frame = Math.min(lastFrame, Math.floor(progress / duration * (lastFrame + 1)));
-  const fade = end === 'fade';
-  const opacity = ease(fade ? progress : elapsed, enter) *
-    (fade ? ease(duration - progress, exit) : 1);
+  const fadeOut = !loop && end === 'fade';
+  const opacity = ease(elapsed, enter) * (fadeOut ? ease(duration - elapsed, exit) : 1);
   return { frame, particles: opacity, done };
 }
 
 export function emojiAt(settings, elapsed) {
   const { emojiFadeIn: enter, emojiHold: hold, emojiFadeOut: exit, emojiStartScale: start,
     emojiPeakScale: peak, emojiEndScale: end, emojiLoop: loop, emojiHide: hide } = settings;
-  const returnDuration = hide || loop ? exit : 0;
+  const fadeOut = !loop && hide;
+  const returnDuration = fadeOut || loop ? exit : 0;
   const duration = Math.max(1, enter + hold + returnDuration);
   const done = !loop && elapsed >= duration;
-  if (done) return { opacity: hide ? 0 : 1, scale: (hide ? end : peak) / 100, done };
+  if (done) return { opacity: fadeOut ? 0 : 1, scale: (fadeOut ? end : peak) / 100, done };
 
   const progress = elapsed % duration;
   const growth = ease(progress, enter);
   const isHolding = progress <= enter + hold;
   const shrink = isHolding ? 0 : ease(progress - enter - hold, returnDuration);
-  const scale = start + (peak - start) * growth + ((hide ? end : start) - peak) * shrink;
-  const opacity = hide ? growth * (1 - shrink) : ease(elapsed, enter);
+  const scale = start + (peak - start) * growth + ((fadeOut ? end : start) - peak) * shrink;
+  const opacity = fadeOut ? growth * (1 - shrink) : ease(elapsed, enter);
   return { opacity, scale: scale / 100, done };
 }

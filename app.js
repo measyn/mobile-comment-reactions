@@ -46,6 +46,7 @@ function writeSettings(values) {
       if (!field.value || !field.validity.valid) field.value = fallback;
     }
   }
+  syncMotionSettings();
 }
 
 function readSettings() {
@@ -57,18 +58,26 @@ function readSettings() {
   }));
 }
 
-function validateBackgroundFades() {
+function syncMotionSettings() {
+  const fields = settingsForm.elements;
   const options = readSettings();
-  const exit = options.backgroundEnd === 'fade' ? options.backgroundFadeOut : 0;
+  const fadeBackground = !options.backgroundLoop && options.backgroundEnd === 'fade';
+  const fadeEmoji = !options.emojiLoop && options.emojiHide;
+  fields.backgroundEnd.disabled = options.backgroundLoop;
+  fields.backgroundFadeOut.disabled = !fadeBackground;
+  fields.emojiHide.disabled = options.emojiLoop;
+  fields.emojiEndScale.disabled = !fadeEmoji;
+  fields.emojiFadeOut.disabled = !fadeEmoji && !options.emojiLoop;
+  document.querySelector('#emoji-return-label').textContent = options.emojiLoop ? 'Уменьшение' : 'Уменьшение и затухание';
+  const exit = fadeBackground ? options.backgroundFadeOut : 0;
   const message = options.backgroundFadeIn + exit > options.backgroundDuration
     ? 'Длительность появления и затухания должна помещаться в длительность анимации частиц.'
     : '';
-  settingsForm.elements.backgroundFadeIn.setCustomValidity(message);
+  fields.backgroundFadeIn.setCustomValidity(message);
 }
 
 try {
   writeSettings(JSON.parse(localStorage.getItem(storageKey)) ?? defaults);
-  validateBackgroundFades();
   if (settingsForm.checkValidity()) settings = readSettings();
 } catch {
   writeSettings(defaults);
@@ -83,12 +92,12 @@ document.querySelector('#close-settings').addEventListener('click', () => settin
 settingsPanel.addEventListener('click', event => {
   if (event.target === settingsPanel) settingsPanel.close();
 });
-settingsForm.addEventListener('input', validateBackgroundFades);
-settingsForm.addEventListener('change', validateBackgroundFades);
+settingsForm.addEventListener('input', syncMotionSettings);
+settingsForm.addEventListener('change', syncMotionSettings);
 document.querySelector('#reset-settings').addEventListener('click', () => writeSettings(defaults));
 settingsForm.addEventListener('submit', event => {
   event.preventDefault();
-  validateBackgroundFades();
+  syncMotionSettings();
   if (!settingsForm.reportValidity()) return;
   settings = readSettings();
   try {
